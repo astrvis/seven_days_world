@@ -1,4 +1,4 @@
-# 阿星的小助手
+# AstrvisReel
 
 一款基于 Flet 框架开发的《七日世界》游戏辅助工具，提供自动化钓鱼、徽章挑战和忘却副本功能。
 
@@ -142,7 +142,7 @@ uv add pyinstaller flet-desktop
 # 执行打包
 pyinstaller build.spec
 
-# 打包产物位于 dist/阿星的小助手/ 目录
+# 打包产物位于 dist/AstrvisReel/ 目录
 # 分发时需包含整个目录
 ```
 

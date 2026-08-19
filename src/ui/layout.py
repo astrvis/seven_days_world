@@ -4,6 +4,7 @@ import threading
 import time
 
 import flet as ft
+import torch
 
 from ui.badge import badge_view
 from ui.fish import fish_view
@@ -78,6 +79,9 @@ class Layout(ft.Column):
                 break
             time.sleep(0.05)
         self.log_box.add_log("初始化完成")
+
+        # print()
+        self.log_box.add_log(f"使用{'GPU' if torch.cuda.is_available() else 'CPU'}推理")
 
     async def _poll_queue(self) -> None:
         """统一消费全局消息队列，更新所有 tab 的 UI"""

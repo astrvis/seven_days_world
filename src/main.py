@@ -10,7 +10,7 @@ setup_global_exception_handler()
 
 def main(page: ft.Page):
     try:
-        page.title = "阿星的小助手"
+        page.title = "AstrvisReel"
         page.window.width = 900
         page.window.height = 700
         page.add(Layout())

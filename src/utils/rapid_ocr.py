@@ -1,6 +1,8 @@
 import sys
+import time
+import traceback
 from dataclasses import dataclass
-from typing import List, Literal, Optional, Tuple, TypedDict
+from typing import Literal, TypedDict
 
 import cv2
 import mss
@@ -28,8 +30,6 @@ class Fish_ocr:
                     "Rec.model_type": ModelType.SMALL,
                     "Rec.ocr_version": OCRVersion.PPOCRV6,
                     "Cls.do_clip": False,
-                    # "EngineConfig.paddle.use_cuda": True,  # 使用PaddlePaddle GPU版推理
-                    # "EngineConfig.paddle.cuda_ep_cfg.device_id": 0,  # 指定GPU id
                     "EngineConfig.torch.use_cuda": True,  # 使用 torch GPU 版推理
                     "EngineConfig.torch.cuda_ep_cfg.device_id": 0,  # 指定GPU id
                 }
@@ -37,8 +37,9 @@ class Fish_ocr:
             self._load_done = True
             print("✅ RapidOCR  初始化成功 (无警告)")
 
-        except Exception as e:
+        except (cv2.error, TypeError, AttributeError) as e:
             print(f"❌ 初始化失败: {e}")
+            traceback.print_exc()
             sys.exit(1)
 
     @property
@@ -80,11 +81,11 @@ class Fish_ocr:
         x: int
         y: int
 
-    SuccessRet = Tuple[Literal[True], Result_xy_type]
-    FailRet = Tuple[Literal[False], None]
+    SuccessRet = tuple[Literal[True], Result_xy_type]
+    FailRet = tuple[Literal[False], None]
 
     def recognize_image(
-        self, image_path: mss.ScreenShot, name: List[str], xy: XY_TYPE
+        self, image_path: mss.ScreenShot, name: list[str], xy: XY_TYPE
     ) -> SuccessRet | FailRet:
         matched = []
         if not self._load_done or self.ocr is None:
@@ -92,7 +93,6 @@ class Fish_ocr:
         try:
             img_np = np.array(image_path)
             img_bgr = cv2.cvtColor(img_np, cv2.COLOR_BGRA2BGR)
-            # img_bgr = image_path
             result = self._get_ocr_texts(self.ocr(img_bgr))
             if not result or not result["txts"]:
                 return False, None
@@ -103,7 +103,7 @@ class Fish_ocr:
                     if text:
                         # parsed_texts.append(text)
                         matched = [ch for ch in name if ch in text]
-
+                        # print(text)
                         if matched:
                             x_min = int(box[:, 0].min())
                             y_min = int(box[:, 1].min())
@@ -117,8 +117,9 @@ class Fish_ocr:
                             return True, data
 
                 return False, None  # 👈 确保始终返回有效值
-        except Exception as e:
+        except (cv2.error, TypeError, AttributeError) as e:
             print(f"❌ 识别过程出错: {e}")
+            traceback.print_exc()
             # raise RuntimeError("OCR 识别过程出错") from e
             return False, None
 
@@ -140,8 +141,8 @@ class Fish_ocr:
 
     @dataclass
     class Coords_xy:
-        x: Optional[int]
-        y: Optional[int]
+        x: int | None
+        y: int | None
 
     def recognize_content(self, image_path: mss.ScreenShot) -> Coords_xy | None:
 
@@ -172,8 +173,44 @@ class Fish_ocr:
                     return self.Coords_xy(parsed_texts[0], parsed_texts[1])
                 else:
                     return None
-        except Exception as e:
+        except (cv2.error, TypeError, AttributeError) as e:
             print(f"❌ 识别过程出错: {e}")
+            return None
+
+    def recognize_return_content(
+        self, image_path: mss.ScreenShot, name: list[str]
+    ) -> str | None:
+        try:
+            if not self._load_done or self.ocr is None:
+                raise RuntimeError("OCR模型还未加载完成")
+            img_np = np.array(image_path)
+            img_bgr = cv2.cvtColor(img_np, cv2.COLOR_BGRA2BGR)
+            s = time.perf_counter()
+            raw_ocr_out = self.ocr(img_bgr)
+            e = time.perf_counter()
+            print(f"OCR推理耗时={(e - s) * 1000:.1f} ms")
+
+            result = self._get_ocr_texts(raw_ocr_out)
+            if not isinstance(result, dict) or not result or not result["txts"]:
+                return None
+            boxes = result.get("boxes")
+            txts = result.get("txts")
+            scores = result.get("scores")
+            iter_data = list(zip(boxes, txts, scores))
+            strs = []
+            for idx, (box, text, score) in enumerate(iter_data):
+                if text:
+                    print(text)
+                    matched = [ch for ch in name if ch in text]
+                    if matched:
+                        strs.append(matched[0])
+            if strs:
+                return strs[0]
+            else:
+                return None
+        except (cv2.error, TypeError, AttributeError) as e:
+            print(f"❌ 识别过程出错: {e}")
+            traceback.print_exc()
             return None
 
 

@@ -45,7 +45,7 @@ class BadgeBot:
             if start_image is None:
                 return
 
-            start_exist, s_xy = self.ocr.recognize_image(
+            start_exist, _ = self.ocr.recognize_image(
                 start_image, BADGE_DATA_AREA["RESULT_NAME"], BADGE_DATA_AREA["START"]
             )
 
@@ -88,7 +88,7 @@ class BadgeBot:
         success_item_img = screen_screenshot(BADGE_DATA_AREA["SUCCESS_ITEM"])
         if success_item_img is None:
             return
-        success_item_exist, success_item_xy = self.ocr.recognize_image(
+        success_item_exist, _ = self.ocr.recognize_image(
             success_item_img,
             BADGE_DATA_AREA["SUCCESS_ITEM_NAME"],
             BADGE_DATA_AREA["SUCCESS_ITEM"],
@@ -103,7 +103,7 @@ class BadgeBot:
         success_tips_img = screen_screenshot(BADGE_DATA_AREA["SUCCESS_TIPS"])
         if success_tips_img is None:
             return
-        success_tips_exist, success_tips_xy = self.ocr.recognize_image(
+        success_tips_exist, _ = self.ocr.recognize_image(
             success_tips_img,
             BADGE_DATA_AREA["SUCCESS_TIPS_NAME"],
             BADGE_DATA_AREA["SUCCESS_TIPS"],
@@ -117,7 +117,7 @@ class BadgeBot:
         success_img = screen_screenshot(BADGE_DATA_AREA["SUCCESS"])
         if success_img is None:
             return
-        success_exist, success_xy = self.ocr.recognize_image(
+        success_exist, _ = self.ocr.recognize_image(
             success_img, BADGE_DATA_AREA["SUCCESS_NAME"], BADGE_DATA_AREA["SUCCESS"]
         )
 

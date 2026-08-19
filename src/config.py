@@ -10,26 +10,26 @@ FISH_DATA = {
     # """鱼竿键位"""
     "KEYWORD_FISH": '["7", "8", "9", "0", "-"]',
     # """鱼竿列表识别框"""
-    "ROD_LIST": {"left": 1344, "top": 961, "width": 66, "height": 63},
+    "ROD_LIST": {"left": 1353, "top": 961, "width": 66, "height": 63},
     # """边距"""
     "ML1": 1,
     "ML2": 2,
+    # """鱼竿识别框"""
+    "FISH_ROD": {"left": 937, "top": 995, "width": 45, "height": 30},
+    "IS_FISHING_1_AREA": {"left": 892, "top": 786, "width": 140, "height": 140},
+    "IS_FISHING_2_AREA": {"left": 16, "top": 696, "width": 140, "height": 140},
+    "IS_FISHING_NAMES": ["收线", "鱼", "上钩", "等待"],
+    "IS_EXIT_NAMES": ["瞄准", "抛投点"],
+    "EXIST_NAMES": ["收线", "收", "线"],
+    "FISH_A": {"left": 791, "top": 876, "width": 15, "height": 15},
+    "FISH_D": {"left": 1055, "top": 876, "width": 15, "height": 15},
+    "FISH_F": {"left": 1193, "top": 550, "width": 15, "height": 15},
     # """鱼类型识别框数据"""
     "FISH_NAMES": [["电鳗", "电", "鳗"], ["极寒水母", "极寒", "水母"]],
-    # """青色光圈识别框"""
-    "RING_AREA": {"left": 913, "top": 786, "width": 107, "height": 96},
-    # """垂钓检测框"""
-    "EXIT_AREA": {"left": 959, "top": 880, "width": 50, "height": 50},
-    # """钓上鱼弹窗框"""
-    "SUCCESS_AREA": {"left": 1217, "top": 545, "width": 38, "height": 28},
-    # """AD拉扯校正框"""
-    "AD_AREA": {"left": 796, "top": 767, "width": 385, "height": 120},
-    # """鱼竿识别框"""
-    "FISH_ROD": {"left": 882, "top": 1002, "width": 64, "height": 22},
     # """鱼类型识别框"""
     "FISH_TYPE_AREA": {"left": 459, "top": 221, "width": 895, "height": 733},
     # """鱼类型识别框数据"""
-    "FISH_TYPE_DATA_AREA": ["鱼", "鯧", "鲨"],
+    "FISH_TYPE_DATA_NAMES": ["鱼", "鯧", "鲨"],
     # """检测掉线识别框"""
     "AWAY_AREA": {"left": 890, "top": 375, "width": 140, "height": 48},
     # """成功钓上鱼识别框"""
@@ -108,6 +108,8 @@ WQZZ_DATA = {
     "WX_NUMBER": 30,
     "IS_WX": False,
     "WQZZ_TYPE": 1,
+    "BULLET_AREA": {"left": 1622, "top": 879, "width": 70, "height": 40},
+    "BULLET_NAME": ["0"],
 }
 
 # """当前忘却局数"""

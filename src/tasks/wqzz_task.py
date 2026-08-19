@@ -76,7 +76,6 @@ class WQZZ_Bot:
                 # print("暂停")
                 self.event_global.wait_if_paused()
                 continue
-            #
             self.single_wqzz_task()
             time.sleep(0.2)
 
@@ -94,10 +93,14 @@ class WQZZ_Bot:
         start_img = screen_screenshot(WQZZ_DATA["NOT_START"])
         if start_img is None:
             return
-        start_exist, xy = self.ocr.recognize_image(
+        start_exist, _ = self.ocr.recognize_image(
             start_img, WQZZ_DATA["NOT_START_NAME"], WQZZ_DATA["NOT_START"]
         )
+
         if start_exist:
+            bullet = self.exists_bullet()
+            if bullet:
+                return
             self.init_status()
             press_key("f")
             time.sleep(0.5)
@@ -106,20 +109,41 @@ class WQZZ_Bot:
             press_key("f")
             return
 
+    def exists_bullet(self) -> bool | None:
+        """检查子弹是否存在"""
+        bullet_img = screen_screenshot(WQZZ_DATA["BULLET_AREA"])
+        if bullet_img is None:
+            return False
+        bullet_exist, _ = self.ocr.recognize_image(
+            bullet_img, WQZZ_DATA["BULLET_NAME"], WQZZ_DATA["BULLET_AREA"]
+        )
+        if bullet_exist:
+            self.log_box.add_log("没有子弹了")
+            self.event_global.msg_queue.put(
+                {
+                    "type": "wqzz_stop",
+                    "data": {"msg": "没有子弹了,退出任务"},
+                }
+            )
+            self.on_stop()
+            return True
+
     def buff_task(self) -> None:
         """使用万能手任务"""
-        if self.state.is_wx:
-            if self.wx_count >= self.state.wx_number and self.wx_count > 0:
-                self.log_box.add_log("使用万能手")
-                time.sleep(0.5)
-                press_key(str(self.state.wx_key))
-                time.sleep(0.5)
-                self.wx_count = 0
+        if (
+            self.state.is_wx
+            and self.wx_count >= self.state.wx_number
+            and self.wx_count > 0
+        ):
+            self.log_box.add_log("使用万能手")
+            time.sleep(0.5)
+            press_key(str(self.state.wx_key))
+            time.sleep(0.5)
+            self.wx_count = 0
         """食用食物"""
         if self.state.is_food:
             t = time.time()
             if t - self.start_interval >= self.state.food_interval:
-                print("食用食物")
                 self.start_interval = t
                 for tag in self.state.food_tags:
                     if self.event_global.is_stopped():
@@ -151,11 +175,10 @@ class WQZZ_Bot:
             scene_img = screen_screenshot(WQZZ_DATA["BOOS"])
             if scene_img is None:
                 return
-            scene_exist, xy = self.ocr.recognize_image(
+            scene_exist, _ = self.ocr.recognize_image(
                 scene_img, WQZZ_DATA["SCENE_NAME"], WQZZ_DATA["BOOS"]
             )
             if scene_exist:
-                # self.is_start = True
                 self.buff_task()
                 time.sleep(1)
                 rel_mouse(250, 0)
@@ -177,7 +200,7 @@ class WQZZ_Bot:
                     skip_img = screen_screenshot(WQZZ_DATA["SKIP"])
                     if skip_img is None:
                         continue
-                    exist_skip, xy = self.ocr.recognize_image(
+                    exist_skip, _ = self.ocr.recognize_image(
                         skip_img, WQZZ_DATA["SKIP_NAME"], WQZZ_DATA["SKIP"]
                     )
                     if exist_skip:
@@ -197,7 +220,7 @@ class WQZZ_Bot:
             boos_scene_img = screen_screenshot(WQZZ_DATA["BOOS"])
             if boos_scene_img is None:
                 return
-            scene_exist, xy = self.ocr.recognize_image(
+            scene_exist, _ = self.ocr.recognize_image(
                 boos_scene_img, WQZZ_DATA["SCENE_NAME"], WQZZ_DATA["BOOS"]
             )
             if scene_exist:
@@ -225,7 +248,7 @@ class WQZZ_Bot:
             boos_img = screen_screenshot(WQZZ_DATA["BOOS"])
             if boos_img is None:
                 return
-            kill_boos, xy = self.ocr.recognize_image(
+            kill_boos, _ = self.ocr.recognize_image(
                 boos_img, WQZZ_DATA["BOOS_NAME"], WQZZ_DATA["BOOS"]
             )
             # boss 死亡
@@ -259,7 +282,7 @@ class WQZZ_Bot:
                 xz_img = screen_screenshot(WQZZ_DATA["XIANGZI"])
                 if xz_img is None:
                     continue
-                xz_exits, r = self.ocr.recognize_image(
+                xz_exits, _ = self.ocr.recognize_image(
                     xz_img, WQZZ_DATA["XIANGZI_NAME"], WQZZ_DATA["XIANGZI"]
                 )
                 if xz_exits:
@@ -276,7 +299,7 @@ class WQZZ_Bot:
         success_img = screen_screenshot(WQZZ_DATA["SUCCESS"])
         if success_img is None:
             return
-        success_exits, r = self.ocr.recognize_image(
+        success_exits, _ = self.ocr.recognize_image(
             success_img, WQZZ_DATA["SUCCESS_NAME"], WQZZ_DATA["SUCCESS"]
         )
         if success_exits:
@@ -375,9 +398,7 @@ class WQZZ_Bot:
             esc_exits, r = self.ocr.recognize_image(
                 esc_img, WQZZ_DATA["ESC_NAME"], WQZZ_DATA["ESC"]
             )
-            if esc_exits:
-                # x, y = WQZZ_DATA["EXIT_XY"]
-                # abs_click(x, y)
+            if esc_exits and r is not None:
                 self.init_status()
                 abs_click(r.x, r.y)
                 time.sleep(0.3)
@@ -385,13 +406,7 @@ class WQZZ_Bot:
                 break
 
             if i == total - 1:
-                self.on_stop()
-                self.event_global.msg_queue.put(
-                    {
-                        "type": "wqzz_stop",
-                        "data": {"msg": "页面出错,退出关卡失败"},
-                    }
-                )
+                self.init_status()
 
 
 wqzz_bot = WQZZ_Bot()
