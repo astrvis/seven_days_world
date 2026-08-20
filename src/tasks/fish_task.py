@@ -75,8 +75,6 @@ class FishingBot:
         if keyword_fish_len == 0:
             print("请先设置鱼竿键位")
             return False
-        t1 = 0
-        t2 = 0
         for i, tag in enumerate(keyword_fish):
             if self.event_global.is_stopped():
                 return
@@ -84,40 +82,10 @@ class FishingBot:
                 self.event_global.wait_if_paused()
                 continue
 
-            t = self.format_tag(tag)
-            if t is None:
-                continue
-            rl = FISH_DATA["ROD_LIST"]
-            ml1, ml2 = FISH_DATA["ML1"], FISH_DATA["ML2"]
-            w = rl["width"]
-            if t % 2 == 0:
-                t2 += ml2
-            else:
-                t1 += ml1
-
-            left = rl["left"] + (t - 1) * w + t1 + t2
-
-            rod_img_xy = {
-                "left": left,
-                "top": rl["top"],
-                "width": w,
-                "height": rl["height"],
-            }
-
-            rod_img = screen_screenshot(rod_img_xy)
-            if rod_img is None:
-                continue
-            if rod_img is None:
-                continue
-            fish_rod = check_fish_rod(rod_img)
-            if fish_rod:
-                press_key(str(tag))
-                t2 = self.event_global.sleep(2)
-                if t2 == "paused":
-                    self.event_global.wait_if_paused()
-                    continue
-                elif t2 == "stop":
-                    return
+            press_key(str(tag))
+            time.sleep(0.5)
+            is_rod = self.quick_check_fishing()
+            if is_rod:
                 return
             if i + 1 == keyword_fish_len:
                 tip = f"已遍历 {str(keyword_fish)!s} 所有道具，无可用鱼竿！耐久耗尽或未携带"
